@@ -1,0 +1,9 @@
+result_id,review_id,analyzed_by,fake_score,is_fake,confidence_level,analysis_method,flags,analyzed_at
+1,7,1,0.00,false,MEDIUM,Ultra-Filter (Threshold=30.0%),,2026-04-22 11:37:58
+2,8,1,28.00,false,MEDIUM,Ultra-Filter (Threshold=30.0%),🟡 Short review suspicious,2026-04-22 11:38:18
+3,9,1,40.00,true,MEDIUM,Ultra-Filter (Threshold=30.0%),🔴 Extreme short review: 1 word is always fake,2026-04-22 11:38:31
+4,10,3,0.00,false,MEDIUM,Ultra-Filter (Threshold=30.0%),,2026-04-24 13:24:21
+5,11,3,28.00,false,MEDIUM,Ultra-Filter (Threshold=30.0%),🟡 Short review suspicious,2026-04-24 13:24:45
+6,12,3,40.00,true,MEDIUM,Ultra-Filter (Threshold=30.0%),🔴 Extreme short review: 1 word is always fake,2026-04-24 13:25:14
+8,14,1,28.00,false,MEDIUM,Ultra-Filter (Threshold=30.0%),🟡 Short review suspicious,2026-04-24 14:35:51
+9,15,1,0.00,false,MEDIUM,Ultra-Filter (Threshold=30.0%),,2026-04-27 12:41:30

@@ -1,0 +1,296 @@
+================================================================
+  FAKE REVIEW DETECTION SYSTEM — UML & DATABASE DIAGRAMS
+================================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. CLASS DIAGRAM (UML)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────┐
+│           <<entity>>            │
+│              User               │
+├─────────────────────────────────┤
+│ - userId: int                   │
+│ - username: String              │
+│ - email: String                 │
+│ - passwordHash: String          │
+│ - fullName: String              │
+│ - role: Role {ADMIN,ANALYST,    │
+│               VIEWER}           │
+│ - createdAt: LocalDateTime      │
+│ - lastLogin: LocalDateTime      │
+│ - isActive: boolean             │
+├─────────────────────────────────┤
+│ + User()                        │
+│ + User(username,email,          │
+│         password,name,role)     │
+│ + getters/setters               │
+│ + equals(): boolean             │
+│ + hashCode(): int               │
+│ + toString(): String            │
+└─────────────────────────────────┘
+          1 │
+            │ submitted_by
+          * ▼
+┌─────────────────────────────────┐
+│           <<entity>>            │
+│             Review              │
+├─────────────────────────────────┤
+│ - reviewId: int                 │
+│ - productName: String           │
+│ - reviewerName: String          │
+│ - reviewText: String            │
+│ - rating: int (1-5)             │
+│ - reviewDate: LocalDate         │
+│ - sourcePlatform: String        │
+│ - submittedBy: int              │
+│ - createdAt: LocalDateTime      │
+├─────────────────────────────────┤
+│ <<inner class>>                 │
+│ + Builder                       │
+│   + productName(v): Builder     │
+│   + reviewText(v):  Builder     │
+│   + rating(v):      Builder     │
+│   + build():        Review      │
+├─────────────────────────────────┤
+│ + getters/setters               │
+│ + equals(): boolean             │
+│ + toString(): String            │
+└─────────────────────────────────┘
+          1 │
+            │ review_id
+          * ▼
+┌─────────────────────────────────┐
+│           <<entity>>            │
+│         DetectionResult         │
+├─────────────────────────────────┤
+│ - resultId: int                 │
+│ - reviewId: int                 │
+│ - analyzedBy: int               │
+│ - fakeScore: double (0-100)     │
+│ - isFake: boolean               │
+│ - confidenceLevel: ConfLevel    │
+│   {LOW, MEDIUM, HIGH}           │
+│ - analysisMethod: String        │
+│ - flags: List<String>           │
+│ - analyzedAt: LocalDateTime     │
+├─────────────────────────────────┤
+│ + addFlag(flag): void           │
+│ + getFlagsAsString(): String    │
+│ + getters/setters               │
+│ + toString(): String            │
+└─────────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  2. DAO LAYER DIAGRAM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌──────────────────────┐      ┌────────────────────────┐
+│      UserDAO         │      │   DatabaseConnection    │
+├──────────────────────┤      │   <<Singleton>>         │
+│ - connection: Conn   │─────▶├────────────────────────┤
+├──────────────────────┤      │ - instance: static      │
+│ + registerUser(u)    │      │ - connection: Connection│
+│ + login(u,p):Optional│      ├────────────────────────┤
+│ + usernameExists(u)  │      │ + getInstance()         │
+│ + emailExists(e)     │      │ + getConnection()       │
+│ + getAllUsers()       │      │ + closeConnection()     │
+│ + getTotalUsers()    │      └────────────────────────┘
+└──────────────────────┘                  △
+                                          │ uses
+┌──────────────────────┐                  │
+│      ReviewDAO       │──────────────────┘
+├──────────────────────┤
+│ + saveReview(r): int │
+│ + getAllReviews()     │
+│ + searchByProduct(s) │
+│ + getById(id)        │
+│ + deleteReview(id)   │
+│ + getTotalReviews()  │
+└──────────────────────┘
+
+┌────────────────────────────┐
+│    DetectionResultDAO      │
+├────────────────────────────┤
+│ + saveResult(dr): bool     │
+│ + getAllResults()           │
+│ + getTotalAnalyzed(): int  │
+│ + getFakeCount(): int      │
+│ + getAverageFakeScore()    │
+└────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  3. SERVICE LAYER DIAGRAM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌───────────────────────────────────────┐
+│         ReviewAnalysisService         │
+├───────────────────────────────────────┤
+│ Algorithms (weighted 0-100):          │
+│ - analyzeExclamationMarks()  (20%)    │
+│ - analyzeCapsUsage()         (15%)    │
+│ - analyzeSuperlatives()      (20%)    │
+│ - analyzeRepetition()        (15%)    │
+│ - analyzeReviewLength()      (10%)    │
+│ - analyzeRatingBias()        (10%)    │
+│ - analyzeVagueness()         (10%)    │
+├───────────────────────────────────────┤
+│ + analyzeReview(r, userId):           │
+│     DetectionResult                   │
+│ + getVerdictText(dr): String          │
+│ - getConfidenceLevel(score,flags)     │
+└───────────────────────────────────────┘
+
+┌────────────────────────────┐
+│     SessionManager         │
+│     <<Singleton>>          │
+├────────────────────────────┤
+│ - instance: static         │
+│ - currentUser: User        │
+│ - loginTime: long          │
+├────────────────────────────┤
+│ + getInstance()            │
+│ + setCurrentUser(u)        │
+│ + getCurrentUser()         │
+│ + isLoggedIn(): boolean    │
+│ + isAdmin(): boolean       │
+│ + logout()                 │
+└────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  4. GUI / PRESENTATION LAYER DIAGRAM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────┐
+│                 MainFrame                    │
+│              extends JFrame                  │
+├─────────────────────────────────────────────┤
+│ - cardContainer: JPanel (CardLayout)         │
+│ - loginPanel: LoginPanel                     │
+│ - registerPanel: RegisterPanel               │
+│ - dashboardPanel: DashboardPanel             │
+├─────────────────────────────────────────────┤
+│ + showLoginPanel()                           │
+│ + showRegisterPanel()                        │
+│ + showDashboard()                            │
+└──────────────────┬──────────────────────────┘
+                   │ contains
+       ┌───────────┼────────────┐
+       ▼           ▼            ▼
+┌────────────┐ ┌──────────┐ ┌──────────────────┐
+│ LoginPanel │ │ Register │ │ DashboardPanel    │
+│ extends    │ │ Panel    │ │ extends JPanel    │
+│ JPanel     │ │ extends  │ ├──────────────────┤
+├────────────┤ │ JPanel   │ │ Sidebar Nav:     │
+│ -username  │ ├──────────┤ │  navDashboard    │
+│ -password  │ │ -fullName│ │  navAnalyze      │
+│ -loginBtn  │ │ -username│ │  navHistory      │
+│ -animated  │ │ -email   │ │  navManage       │
+│  background│ │ -pass    │ │  navLogout       │
+├────────────┤ │ -strength│ ├──────────────────┤
+│+performLogin│ │ bar     │ │ Views:           │
+│+resetFields │ ├──────────┤ │  showHomeView()  │
+└────────────┘ │+validate │ │  showAnalyzeView │
+               │+register │ │  showHistoryView │
+               └──────────┘ │  showManageView  │
+                            └──────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  5. DATABASE SCHEMA (ER DIAGRAM)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌────────────────────────┐
+│         USERS          │
+├────────────────────────┤
+│ PK  user_id   INT AI   │
+│     username  VARCHAR  │ UNIQUE
+│     email     VARCHAR  │ UNIQUE
+│     password_ VARCHAR  │
+│      hash              │
+│     full_name VARCHAR  │
+│     role      ENUM     │ ADMIN/ANALYST/VIEWER
+│     created_at TIMESTAMP│
+│     last_login TIMESTAMP│
+│     is_active BOOLEAN  │
+└────────┬───────────────┘
+         │ 1
+         │
+         │ * (submitted_by)
+┌────────▼───────────────┐
+│        REVIEWS          │
+├────────────────────────┤
+│ PK  review_id  INT AI   │
+│     product_name VARCHAR│
+│     reviewer_  VARCHAR  │
+│      name               │
+│     review_text TEXT    │
+│     rating     INT      │ 1-5
+│     review_date DATE    │
+│     source_    VARCHAR  │
+│      platform           │
+│ FK  submitted_by INT    │──► users.user_id
+│     created_at TIMESTAMP│
+└────────┬───────────────┘
+         │ 1
+         │
+         │ * (review_id)
+┌────────▼───────────────┐
+│   DETECTION_RESULTS    │
+├────────────────────────┤
+│ PK  result_id  INT AI  │
+│ FK  review_id  INT     │──► reviews.review_id
+│ FK  analyzed_by INT    │──► users.user_id
+│     fake_score DECIMAL │ 0.00 - 100.00
+│     is_fake    BOOLEAN │
+│     confidence ENUM    │ LOW/MEDIUM/HIGH
+│     analysis_  VARCHAR │
+│      method             │
+│     flags      TEXT    │
+│     analyzed_at TIMESTAMP│
+└────────────────────────┘
+
+┌────────────────────────┐
+│      AUDIT_LOGS        │
+├────────────────────────┤
+│ PK  log_id     INT AI  │
+│ FK  user_id    INT     │──► users.user_id
+│     action     VARCHAR │
+│     details    TEXT    │
+│     log_time TIMESTAMP │
+└────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  6. SEQUENCE DIAGRAM — Login Flow
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+User    LoginPanel    UserDAO    PasswordUtil   SessionMgr
+ │          │              │          │             │
+ │─click───▶│              │          │             │
+ │          │─validateInput│          │             │
+ │          │─login(u,p)──▶│          │             │
+ │          │              │─hash(p)─▶│             │
+ │          │              │◀─hash────│             │
+ │          │              │─queryDB  │             │
+ │          │              │─verify()─▶│            │
+ │          │              │◀─bool────│             │
+ │          │◀─Optional<User>─────────│             │
+ │          │─setCurrentUser──────────────────────▶ │
+ │          │─showDashboard│          │             │
+ │◀─dashboard displayed────│          │             │
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  7. SEQUENCE DIAGRAM — Analyze Review Flow
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+User  DashboardPanel  ReviewDAO  AnalysisService  ResultDAO
+ │          │              │            │              │
+ │─submit──▶│              │            │              │
+ │          │─saveReview()▶│            │              │
+ │          │◀─reviewId────│            │              │
+ │          │─analyzeReview────────────▶│              │
+ │          │              │            │─run7checks   │
+ │          │              │            │─calcScore    │
+ │          │◀─DetectionResult──────────│              │
+ │          │─saveResult()──────────────────────────▶ │
+ │          │─updateResultDisplay        │              │
+ │◀─verdict shown (FAKE/GENUINE)         │              │

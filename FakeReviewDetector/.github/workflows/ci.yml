@@ -1,0 +1,50 @@
+name: FakeDetect AI - CI Build & Test
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 📥 Checkout Code
+      uses: actions/checkout@v4
+
+    - name: ☕ Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+
+    - name: 📦 Download H2 JAR
+      run: |
+        mkdir -p lib
+        wget -q -O lib/h2.jar \
+          https://repo1.maven.org/maven2/com/h2database/h2/2.2.224/h2-2.2.224.jar
+
+    - name: 🔨 Compile Sources
+      run: |
+        mkdir -p out/production
+        find src/main/java -name "*.java" > sources.txt
+        javac -cp "lib/h2.jar" -d out/production @sources.txt
+
+    - name: 🧪 Run Unit Tests
+      run: |
+        java -cp "lib/h2.jar:out/production" test.FakeReviewDetectorTests
+
+    - name: 📦 Package JAR
+      run: |
+        echo "Main-Class: Main" > manifest.txt
+        echo "Class-Path: lib/h2.jar" >> manifest.txt
+        jar cfm FakeReviewDetector.jar manifest.txt -C out/production .
+
+    - name: 📤 Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: FakeReviewDetector-jar
+        path: FakeReviewDetector.jar
+        retention-days: 30

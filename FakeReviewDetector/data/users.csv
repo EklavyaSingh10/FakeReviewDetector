@@ -1,0 +1,4 @@
+user_id,username,email,password_hash,full_name,role,created_at,last_login,is_active
+1,admin,admin@fakedetect.com,e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7,System Administrator,ADMIN,2026-04-22 11:35:47,2026-04-27 12:40:42,true
+2,analyst1,analyst@fakedetect.com,e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7,John Analyst,ANALYST,2026-04-22 11:35:47,,true
+3,Sahil@10,sahil10@gmail.com,40563686975b5ec9b5e983193ba9c8d4d9d0abc93bd615104d9dc9538048a4a7,Sahil,ANALYST,2026-04-24 13:23:12,2026-04-24 13:23:25,true

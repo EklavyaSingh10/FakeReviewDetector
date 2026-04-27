@@ -1,0 +1,16 @@
+result_id,review_id,product,reviewer,fake_score,is_fake,confidence,flags,date
+15,20,football shoes,Himanshu,10.28,false,MEDIUM,2,2026-04-14T14:19
+14,7,iphone,qd,16.48,false,HIGH,3,2026-04-14T14:06:31
+13,19,watch,daksh,41.68,true,HIGH,5,2026-04-14T14:00:37
+12,18,watch,daksh,17.08,false,HIGH,3,2026-04-14T14:00:27
+11,17,iphone,hesf,20.28,false,HIGH,3,2026-04-14T13:58:50
+10,16,hgu,gvu,39.88,true,HIGH,4,2026-04-14T13:58:30
+9,15,34tev,65,17.05,false,HIGH,3,2026-04-14T13:57:39
+8,14,34tev,65,17.68,false,HIGH,3,2026-04-14T13:57:34
+7,13,erwf,trh,24.25,false,HIGH,3,2026-04-14T13:54:53
+6,12,erwf,trh,24.88,false,HIGH,3,2026-04-14T13:54:48
+5,11,tr,w ht,17.08,false,HIGH,3,2026-04-14T13:45:34
+4,10,er,e g,14.65,false,MEDIUM,2,2026-04-14T13:42:17
+3,9,er,e g,15.28,false,MEDIUM,2,2026-04-14T13:42:13
+2,8,iphone,qd,15.85,false,HIGH,3,2026-04-14T13:33:55
+1,7,iphone,qd,16.48,false,HIGH,3,2026-04-14T13:33:43
